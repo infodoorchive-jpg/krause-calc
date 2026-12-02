@@ -243,7 +243,7 @@ footer{font-size:15.5px}
   <p style="margin:0 0 12px">Keep it one tap away while you house hunt. It shows up on your home screen like an app.</p>
   <ol id="saveSteps" class="savesteps"></ol>
   <div class="row"><button class="primary" type="button" id="copyLink">Copy link</button><span class="note" id="copyLinkMsg" aria-live="polite"></span></div>
-  <p class="note" style="margin:10px 0 0">tinyurl.com/KrauseHomePayment</p>
+  <p class="note" style="margin:10px 0 0">krauseteamrealestate.com</p>
 </div></section>
 <footer class="band"><div class="wrap">All figures on this page are estimates for planning only, not a loan offer, rate quote or pre-approval. Payments include principal, interest, property tax, insurance, HOA, Mello-Roos and mortgage insurance where they apply. FHA includes a 1.75% upfront premium plus yearly mortgage insurance of 0.50–0.75% (set by HUD by loan size and down payment). VA includes the first-use funding fee (2.15% under 5% down, 1.5% at 5%, 1.25% at 10%+). Conventional PMI is estimated at 0.5% yearly under 20% down; yours depends on credit. Loan limits are 2026 San Diego County figures. Talk to a lender for exact figures.</div></footer>
 
@@ -456,7 +456,7 @@ $('textHelp').addEventListener('click',e=>{if(e.target===$('textHelp'))$('textHe
  else if(andr)st.push('Tap the <b>⋮</b> menu in Chrome.','Tap <b>Add to Home screen</b>. Name it <b>Krause Calc</b>, then tap <b>Add</b>.');
  else st.push('<b>iPhone:</b> in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.','<b>Android:</b> in Chrome, tap <b>⋮</b>, then <b>Add to Home screen</b>.','<b>Computer:</b> bookmark this page, or copy the link below.');
  $('saveSteps').innerHTML=st.map(s=>'<li>'+s+'</li>').join('');
- $('copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://tinyurl.com/KrauseHomePayment');$('copyLinkMsg').textContent='Copied. Paste it in a text or note to yourself.'}catch(e){$('copyLinkMsg').textContent='Press and hold the link below to copy it.'}});}
+ $('copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://krauseteamrealestate.com');$('copyLinkMsg').textContent='Copied. Paste it in a text or note to yourself.'}catch(e){$('copyLinkMsg').textContent='Press and hold the link below to copy it.'}});}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(render());$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Select the message above to copy it.'}});
 render();
 }
