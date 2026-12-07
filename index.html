@@ -263,7 +263,7 @@ const P={conv:{name:'Conventional',min:3,def:5,rate:7.31,
 const D={mode:'budget',budget:7500,price:935000,loan:'conv',downs:{conv:'',fha:'',va:''},rate:7.31,term:30,tax:1.25,ins:1800,hoa:0,mello:0};
 let S={...D};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pay-search')||'{}'))}catch(e){}
-if(!P[S.loan])S.loan='conv';if(!S.downs||typeof S.downs!=='object')S.downs={conv:'',fha:'',va:''};if(!S.rates||typeof S.rates!=='object')S.rates={};
+if(!P[S.loan])S.loan='conv';if(!S.downs||typeof S.downs!=='object')S.downs={conv:'',fha:'',va:''};S.rates={};
 const eff=k=>{const v=parseFloat(S.downs[k]);return isNaN(v)?P[k].def:Math.min(100,Math.max(P[k].min,v))};
 const rateOf=k=>{const v=parseFloat(S.rates[k]);return isNaN(v)?P[k].rate:v};
 const LBL={conv:'Down payment (enter yours, 3% minimum)',fha:'Down payment (3.5% minimum)',va:'Down payment (optional; 5%+ lowers the VA fee)'};
@@ -385,7 +385,7 @@ function parse(t){
   if(mo){S.mode='budget';S.budget=mo;heard.push(money(mo)+'/month')}
   else if(pr){S.mode='price';S.price=pr;heard.push(money(pr)+' home')}
   if(down!==null){S.downs[S.loan]=String(Math.max(down,P[S.loan].min))}
-  if(reset&&rate===null){S.rates={}}
+  if(rate===null){S.rates={}}
   if(rate!==null){S.rates[S.loan]=String(rate)}
   if(term){S.term=term;$('term').value=String(term);heard.push(term+'-year')}
   const k=S.loan;for(let i=heard.length-1;i>=0;i--)if(/^(Conventional|FHA|VA)$/.test(heard[i]))heard.splice(i,1);
