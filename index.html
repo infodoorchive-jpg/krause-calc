@@ -189,7 +189,7 @@ footer{font-size:15.5px}
       <div class="f"><label for="mello">Mello-Roos / assessments per year</label><div class="pre"><span>$</span><input id="mello" type="number" inputmode="numeric" step="50"></div><small>Check the listing or tax bill. Leave at 0 if none.</small></div>
     </div>
     <div class="row"><button class="ghost" id="reset" type="button">Reset to defaults</button></div>
-    <p class="note">Rates start at the national averages for Dec 1, 2026 (Mortgage Research Center): 7.17% conventional, 6.61% FHA, 6.69% VA. Have a rate from your lender? Type it in. Property tax starts at 1.25%, typical for San Diego County. Many newer communities also have Mello-Roos; add it above.</p>
+    <p class="note">Rates start at the national averages for Dec 3, 2026 (Mortgage Research Center): 7.31% conventional, 6.73% FHA, 6.83% VA. Have a rate from your lender? Type it in. Property tax starts at 1.25%, typical for San Diego County. Many newer communities also have Mello-Roos; add it above.</p>
   </div>
 </div></section>
 
@@ -251,16 +251,16 @@ footer{font-size:15.5px}
 {
 const $=id=>document.getElementById(id);
 const LIMIT=1104000,FHA_MIP_BREAK=726200; // 2026 San Diego County conforming & FHA 1-unit loan limit
-const P={conv:{name:'Conventional',min:3,def:5,rate:7.17,
+const P={conv:{name:'Conventional',min:3,def:5,rate:7.31,
    up:()=>0, mi:(d)=>d<20?0.5:0},
- fha:{name:'FHA',min:3.5,def:3.5,rate:6.61,
+ fha:{name:'FHA',min:3.5,def:3.5,rate:6.73,
    up:()=>1.75,
    mi:(d,base,term)=>{const ltv=100-d,big=base>FHA_MIP_BREAK;
      if(term>15)return big?(ltv>95?0.75:0.70):(ltv>95?0.55:0.50);
      return big?(ltv>90?0.65:ltv>78?0.40:0.15):(ltv>90?0.40:0.15)}},
- va:{name:'VA',min:0,def:0,rate:6.69,
+ va:{name:'VA',min:0,def:0,rate:6.83,
    up:(d)=>d<5?2.15:d<10?1.5:1.25, mi:()=>0}};
-const D={mode:'budget',budget:7500,price:935000,loan:'conv',downs:{conv:'',fha:'',va:''},rate:7.17,term:30,tax:1.25,ins:1800,hoa:0,mello:0};
+const D={mode:'budget',budget:7500,price:935000,loan:'conv',downs:{conv:'',fha:'',va:''},rate:7.31,term:30,tax:1.25,ins:1800,hoa:0,mello:0};
 let S={...D};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pay-search')||'{}'))}catch(e){}
 if(!P[S.loan])S.loan='conv';if(!S.downs||typeof S.downs!=='object')S.downs={conv:'',fha:'',va:''};if(!S.rates||typeof S.rates!=='object')S.rates={};
