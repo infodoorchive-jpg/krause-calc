@@ -357,17 +357,39 @@ $('cmp').addEventListener('click',e=>{const b=e.target.closest('button[data-k]')
 for(const id of ['nm','ph','area'])$(id).addEventListener('input',render);
 
 function parse(t){
-  const s=t.toLowerCase().replace(/,/g,''),heard=[];
-  const num=x=>{let v=parseFloat(x[1]);if(/k/.test(x[2]||''))v*=1e3;if(/m/.test(x[2]||''))v*=1e6;return v};
-  const mo=s.match(/\$?\s*(\d+(?:\.\d+)?)\s*(k)?\s*(?:\/|a|per|each)?\s*(?:mo\b|month)/);
-  const pr=s.match(/\$\s*(\d+(?:\.\d+)?)\s*(k|m)?\b(?!\s*(?:\/|a|per)?\s*(?:mo|month))/);
-  const dn=s.match(/(\d+(?:\.\d+)?)\s*%\s*down/)||s.match(/(?:zero|no|0)\s*(?:%\s*)?down/);
-  for(const k of Object.keys(P))if(new RegExp('\\b'+(k==='conv'?'conventional':k)+'\\b').test(s)){setLoan(k);heard.push(P[k].name)}
-  if(mo){S.mode='budget';S.budget=num(mo);heard.push(money(S.budget)+'/month')}
-  else if(pr){S.mode='price';S.price=num(pr);heard.push(money(S.price)+' home')}
-  if(dn){S.downs[S.loan]=String(dn[1]?Math.max(+dn[1],P[S.loan].min):P[S.loan].min);heard.push(S.downs[S.loan]+'% down')}
-  if(heard.length){const k=S.loan;for(let i=heard.length-1;i>=0;i--)if(/% down$|^(Conventional|FHA|VA)$/.test(heard[i]))heard.splice(i,1);heard.push(`${P[k].name}, ${eff(k)}% down at ${rateOf(k)}%`)}
-  $('heard').textContent=heard.length?'Got it: '+heard.join(' · '):'Try including a monthly amount, like "$6,000 a month", or a home price.';
+  let s=' '+t.toLowerCase().replace(/(\d),(?=\d{3})/g,'$1').replace(/[–—]/g,'-')+' ';
+  const heard=[];let loan=null,rate=null,down=null,term=null,mo=null,pr=null,unused=[];
+  const cut=m=>{s=s.replace(m[0],' ')};
+  for(const k of Object.keys(P))if(new RegExp('\\b'+(k==='conv'?'conv(?:entional)?':k)+'\\b').test(s))loan=k;
+  let m=s.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*down/)||s.match(/\b(?:zero|no|nothing)\s*(?:%\s*|percent\s*)?(?:down|money down)/);
+  if(m){down=m[1]!==undefined?+m[1]:0;cut(m)}else if((m=s.match(/\b0\s*down/))){down=0;cut(m)}
+  m=s.match(/(?:\bat|\brate(?:\s*of)?|\binterest(?:\s*rate)?(?:\s*of)?|\bapr(?:\s*of)?)\s*:?\s*(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)?/)||s.match(/(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)\s*(?:rate|interest|apr|fixed)?/);
+  if(m&&+m[1]>=1&&+m[1]<=15){rate=+m[1];cut(m)}
+  m=s.match(/\b(15|20|30)\s*-?\s*(?:years?|yrs?)\b/);if(m){term=+m[1];cut(m)}
+  const re=/(\$)?\s*(\d+(?:\.\d+)?)\s*(k\b|m\b|thousand\b|mil(?:lion)?\b)?/g;let x;
+  while((x=re.exec(s))){
+    let v=+x[2];const suf=x[3]||'';if(/^k|^thousand/.test(suf))v*=1e3;if(/^m/.test(suf))v*=1e6;
+    const after=s.slice(re.lastIndex);
+    const monthly=/^\s*(?:\/\s*mo|\/\s*month|a\s*mo(?:nth)?\b|per\s*mo(?:nth)?\b|each\s*month|monthly|mo\b|month)/.test(after);
+    if(monthly&&v>=300&&v<=50000){mo=v;continue}
+    if(!x[1]&&!suf&&v<1000){if(v>0)unused.push(x[2]);continue}
+    if(v>=50000&&v<=20000000){pr=v;continue}
+    if(v>=300&&v<50000){mo=v;continue}
+    unused.push(x[0].trim());
+  }
+  const any=loan||rate!==null||down!==null||term||mo||pr;
+  if(!any){$('heard').textContent='Sorry, I didn’t catch that. Try a monthly budget like "$6,000 a month" or a price like "$650k home with VA at 6.5%".';return}
+  if(loan){setLoan(loan);heard.push(P[loan].name)}
+  if(mo){S.mode='budget';S.budget=mo;heard.push(money(mo)+'/month')}
+  else if(pr){S.mode='price';S.price=pr;heard.push(money(pr)+' home')}
+  if(down!==null){S.downs[S.loan]=String(Math.max(down,P[S.loan].min))}
+  if(rate!==null){S.rates[S.loan]=String(rate)}
+  if(term){S.term=term;$('term').value=String(term);heard.push(term+'-year')}
+  const k=S.loan;for(let i=heard.length-1;i>=0;i--)if(/^(Conventional|FHA|VA)$/.test(heard[i]))heard.splice(i,1);
+  heard.push(`${P[k].name}, ${eff(k)}% down at ${rateOf(k)}%${S.rates[k]!==undefined&&S.rates[k]!==''?' (your rate)':' (national avg)'}`);
+  let note='';if(down!==null&&down<P[k].min)note=` (${P[k].name} needs at least ${P[k].min}% down)`;
+  if(!mo&&!pr&&unused.length)note+=' I didn’t see a price or monthly amount, so I kept yours.';
+  $('heard').textContent='Got it: '+heard.join(' · ')+note;
   render();
 }
 function fromListing(raw){
