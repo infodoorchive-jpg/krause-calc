@@ -363,6 +363,8 @@ function parse(t){
   for(const k of Object.keys(P))if(new RegExp('\\b'+(k==='conv'?'conv(?:entional)?':k)+'\\b').test(s))loan=k;
   let m=s.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*down/)||s.match(/\b(?:zero|no|nothing)\s*(?:%\s*|percent\s*)?(?:down|money down)/);
   if(m){down=m[1]!==undefined?+m[1]:0;cut(m)}else if((m=s.match(/\b0\s*down/))){down=0;cut(m)}
+  let reset=false;m=s.match(/\b(?:today'?s?|todays|current|curent|market|national(?:\s*avg|\s*average)?|average|avg|going|normal|regular)\s*(?:mortgage\s*)?(?:rates?|interest(?:\s*rates?)?|avg|average)?\b/);
+  if(m&&/rate|interest|avg|average|national/.test(m[0])){reset=true;cut(m)}
   m=s.match(/(?:\bat|\brate(?:\s*of)?|\binterest(?:\s*rate)?(?:\s*of)?|\bapr(?:\s*of)?)\s*:?\s*(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)?/)||s.match(/(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)\s*(?:rate|interest|apr|fixed)?/);
   if(m&&+m[1]>=1&&+m[1]<=15){rate=+m[1];cut(m)}
   m=s.match(/\b(15|20|30)\s*-?\s*(?:years?|yrs?)\b/);if(m){term=+m[1];cut(m)}
@@ -377,12 +379,13 @@ function parse(t){
     if(v>=300&&v<50000){mo=v;continue}
     unused.push(x[0].trim());
   }
-  const any=loan||rate!==null||down!==null||term||mo||pr;
+  const any=reset||loan||rate!==null||down!==null||term||mo||pr;
   if(!any){$('heard').textContent='Sorry, I didn’t catch that. Try a monthly budget like "$6,000 a month" or a price like "$650k home with VA at 6.5%".';return}
   if(loan){setLoan(loan);heard.push(P[loan].name)}
   if(mo){S.mode='budget';S.budget=mo;heard.push(money(mo)+'/month')}
   else if(pr){S.mode='price';S.price=pr;heard.push(money(pr)+' home')}
   if(down!==null){S.downs[S.loan]=String(Math.max(down,P[S.loan].min))}
+  if(reset&&rate===null){S.rates={}}
   if(rate!==null){S.rates[S.loan]=String(rate)}
   if(term){S.term=term;$('term').value=String(term);heard.push(term+'-year')}
   const k=S.loan;for(let i=heard.length-1;i>=0;i--)if(/^(Conventional|FHA|VA)$/.test(heard[i]))heard.splice(i,1);
